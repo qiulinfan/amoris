@@ -188,7 +188,8 @@ pub struct RagdollBody {
     pub radius: f32,
     pub mass: f32,
     /// The joint to the parent: its place in this body's frame and in the parent's, the parent's
-    /// turn relative to this body at rest, the axis (this body's frame) and the limits, radians.
+    /// turn relative to this body at rest, the axis (this body's frame) and the limits, radians, of
+    /// the parent's turn about the axis as the joint measures it (the bone's, negated).
     pub anchor: V3,
     pub other_anchor: V3,
     pub rest: Q,
@@ -296,10 +297,15 @@ impl RagdollRig {
                 rest: math::IDENTITY,
                 axis: [0.0, 1.0, 0.0],
                 hinge: b.hinge.is_some(),
-                limits: if b.hinge.is_some() {
-                    [b.limits_deg[0] * DEG, b.limits_deg[1] * DEG]
-                } else {
-                    [b.twist_deg[0] * DEG, b.twist_deg[1] * DEG]
+                // The file gives the bone's turn from rest relative to its parent; the joint sits on
+                // the bone's body and measures the parent's turn relative to it, the opposite.
+                limits: {
+                    let [lo, hi] = if b.hinge.is_some() {
+                        b.limits_deg
+                    } else {
+                        b.twist_deg
+                    };
+                    [-hi * DEG, -lo * DEG]
                 },
                 swing: b.swing_deg * DEG,
             };
@@ -452,7 +458,9 @@ mod tests {
             "{:?}",
             r.bodies[2].axis
         );
-        assert!((r.bodies[2].limits[1] - 120.0 * DEG).abs() < 1e-12);
+        // The bone's [0, 120] about the hinge, as the joint on its body measures the parent.
+        assert!((r.bodies[2].limits[0] + 120.0 * DEG).abs() < 1e-12);
+        assert!(r.bodies[2].limits[1].abs() < 1e-12);
         assert!((r.bodies[1].swing - 20.0 * DEG).abs() < 1e-12);
     }
 

@@ -138,7 +138,7 @@ fn digest(h: &mut u64, pose: &AnimPose) {
 
 /// The poses' digest over the run (the ragdolls' `f32` arithmetic in a fixed order and Rapier's
 /// deterministic steps give these bits on every target).
-const DIGEST: u64 = 0xc641_ac40_0f5b_dca0;
+const DIGEST: u64 = 0xf026_63d1_4e25_e99c;
 
 #[test]
 fn bodies_go_limp_fall_hold_together_and_get_up() {
@@ -182,6 +182,18 @@ fn bodies_go_limp_fall_hold_together_and_get_up() {
                     // avatar leaves it there.
                     lying_whole(&g, BODY, tick);
                     lying_whole(&g, EDGE, tick);
+                    // Knees bend back and elbows forward only, within their hinges' limits: the
+                    // shins turn about +x by 0 to 140 degrees, the forearms by -130 to 0
+                    // (gen_ik.py's joints 13 and 16, 7 and 10).
+                    for id in [BODY, EDGE] {
+                        let p = get::<AnimPose>(&g, id).unwrap();
+                        for j in [13, 16] {
+                            assert!(p.joints[j].r[0] * p.joints[j].r[3] > -1e-3, "{id} {j}");
+                        }
+                        for j in [7, 10] {
+                            assert!(p.joints[j].r[0] * p.joints[j].r[3] < 1e-3, "{id} {j}");
+                        }
+                    }
                     let pelvis = socket(&g, BODY, "pelvis");
                     assert!(pelvis[1] < 0.35, "the pelvis at {pelvis:?}");
                     assert!(pelvis[2] > 0.3, "shoved along +z: {pelvis:?}");

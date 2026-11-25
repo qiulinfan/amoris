@@ -494,8 +494,10 @@ A graph without `ragdoll`, and every world without a `Ragdoll`, evaluates and st
   (an axis in the joint's frame) it is a revolute joint limited to `limits_deg` (default
   `[-90, 90]`); else a spherical one whose bone turns at most `swing_deg` (default 45) off its rest
   direction and twists about it within `twist_deg` (a number for `-x..x` or a pair, default 30).
-  Angles are measured from the rest pose. Neighbours do not collide; other bodies of one ragdoll
-  do.
+  Angles are the bone's turn relative to its parent from the rest pose, positive by the right hand
+  about the axis (a knee in a model facing +z bends back by `[0, 140]` about `[1, 0, 0]`); the joint
+  sits on the bone's body and measures the parent's turn, so the binding negates them. Neighbours do
+  not collide; other bodies of one ragdoll do.
 - **Engine joints.** The ragdoll's joints are ordinary `Joint`s, which gain what they need: `rest`,
   the other body's turn relative to this one where the joint's angles are zero (default the
   identity: the bodies turned alike), and `swing`, a spherical joint's limit in radians on how far
