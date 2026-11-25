@@ -90,7 +90,9 @@ def fighter(s, name, kind, at, yaw=0.0, brain=None, player=None):
           Transform={'position': list(at), 'rotation': yaw_q(yaw + math.pi)},
           Model={'mesh': f'models/chars/{CHARS[k]}.glb', 'scale': [SCALE[k]] * 3},
           AnimGraph={'graph': f'anim/{CHARS[k]}.anim.json'},
-          Avatar={'walker': w, 'turn_rate': 9.0 if k != WARDEN else 5.0, 'yaw': yaw})
+          Avatar={'walker': w, 'turn_rate': 9.0 if k != WARDEN else 5.0, 'yaw': yaw},
+          # Limp when it falls; the fallen rise at a shrine, not where they lie, so no blend back.
+          Ragdoll={'blend_s': 0.0})
     item, hand = WEAPON[k]
     grip_p, grip_r = GRIP[hand]
     s.add(name + 'Weapon',

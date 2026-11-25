@@ -309,7 +309,8 @@
        true
       ]
      ],
-     "fade": 0.12
+     "fade": 0.15,
+     "blend": "inertial"
     },
     {
      "from": "block",
@@ -321,7 +322,8 @@
        false
       ]
      ],
-     "fade": 0.2
+     "fade": 0.2,
+     "blend": "inertial"
     }
    ]
   },
@@ -333,12 +335,18 @@
   {
    "name": "full",
    "slot": "full"
+  },
+  {
+   "name": "flinch",
+   "blend": "add",
+   "mask": "upper",
+   "slot": "flinch"
   }
  ],
  "montages": {
   "light_a": {
    "slot": "full",
-   "fade_in": 0.08,
+   "fade_in": 0.12,
    "fade_out": 0.18,
    "sections": [
     {
@@ -351,11 +359,12 @@
      "name": "a_rec",
      "clip": "Sword_Regular_A_Rec"
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "light_b": {
    "slot": "full",
-   "fade_in": 0.08,
+   "fade_in": 0.12,
    "fade_out": 0.18,
    "sections": [
     {
@@ -368,11 +377,12 @@
      "name": "b_rec",
      "clip": "Sword_Regular_B_Rec"
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "light_c": {
    "slot": "full",
-   "fade_in": 0.08,
+   "fade_in": 0.12,
    "fade_out": 0.25,
    "sections": [
     {
@@ -380,7 +390,8 @@
      "clip": "Sword_Regular_C",
      "rate": 1.15
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "heavy": {
    "slot": "full",
@@ -433,7 +444,7 @@
   },
   "roll": {
    "slot": "full",
-   "fade_in": 0.04,
+   "fade_in": 0.1,
    "fade_out": 0.15,
    "sections": [
     {
@@ -441,49 +452,78 @@
      "clip": "Roll_RM",
      "rate": 1.2
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "hit_chest": {
    "slot": "full",
-   "fade_in": 0.03,
+   "fade_in": 0.12,
    "fade_out": 0.12,
    "sections": [
     {
      "name": "hit",
      "clip": "Hit_Chest"
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "hit_head": {
    "slot": "full",
-   "fade_in": 0.03,
+   "fade_in": 0.12,
    "fade_out": 0.12,
    "sections": [
     {
      "name": "hit",
      "clip": "Hit_Head"
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "knockback": {
    "slot": "full",
-   "fade_in": 0.03,
+   "fade_in": 0.12,
    "fade_out": 0.2,
    "sections": [
     {
      "name": "hit",
      "clip": "Hit_Knockback_RM"
     }
-   ]
+   ],
+   "blend_in": "inertial"
   },
   "guard_break": {
    "slot": "full",
-   "fade_in": 0.04,
+   "fade_in": 0.12,
    "fade_out": 0.2,
    "sections": [
     {
      "name": "break",
      "clip": "Idle_Shield_Break"
+    }
+   ],
+   "blend_in": "inertial"
+  },
+  "flinch_chest": {
+   "slot": "flinch",
+   "fade_in": 0.03,
+   "fade_out": 0.15,
+   "sections": [
+    {
+     "name": "hit",
+     "clip": "Hit_Chest",
+     "rate": 1.2
+    }
+   ]
+  },
+  "flinch_head": {
+   "slot": "flinch",
+   "fade_in": 0.03,
+   "fade_out": 0.15,
+   "sections": [
+    {
+     "name": "hit",
+     "clip": "Hit_Head",
+     "rate": 1.2
     }
    ]
   },
@@ -543,5 +583,130 @@
     }
    ]
   }
+ },
+ "ragdoll": {
+  "friction": 0.8,
+  "angular_damping": 1.0,
+  "bodies": [
+   {
+    "joint": "pelvis",
+    "to": "spine_02",
+    "radius": 0.13,
+    "mass": 13
+   },
+   {
+    "joint": "spine_02",
+    "to": "neck_01",
+    "radius": 0.15,
+    "mass": 17,
+    "swing_deg": 25,
+    "twist_deg": 20
+   },
+   {
+    "joint": "Head",
+    "radius": 0.11,
+    "mass": 5,
+    "swing_deg": 40,
+    "twist_deg": 50,
+    "length": 0.24,
+    "axis": [
+     0.0,
+     0.999836,
+     -0.018084
+    ]
+   },
+   {
+    "joint": "upperarm_l",
+    "to": "lowerarm_l",
+    "radius": 0.055,
+    "mass": 2.5,
+    "swing_deg": 95,
+    "twist_deg": 45
+   },
+   {
+    "joint": "lowerarm_l",
+    "to": "hand_l",
+    "radius": 0.045,
+    "mass": 1.6,
+    "hinge": [
+     -1.0,
+     -0.0,
+     -3e-06
+    ],
+    "limits_deg": [
+     -140,
+     0
+    ]
+   },
+   {
+    "joint": "thigh_l",
+    "to": "calf_l",
+    "radius": 0.08,
+    "mass": 9,
+    "swing_deg": 70,
+    "twist_deg": 20
+   },
+   {
+    "joint": "calf_l",
+    "to": "foot_l",
+    "radius": 0.065,
+    "mass": 4.5,
+    "hinge": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "limits_deg": [
+     0,
+     140
+    ]
+   },
+   {
+    "joint": "upperarm_r",
+    "to": "lowerarm_r",
+    "radius": 0.055,
+    "mass": 2.5,
+    "swing_deg": 95,
+    "twist_deg": 45
+   },
+   {
+    "joint": "lowerarm_r",
+    "to": "hand_r",
+    "radius": 0.045,
+    "mass": 1.6,
+    "hinge": [
+     1.0,
+     -0.0,
+     -3e-06
+    ],
+    "limits_deg": [
+     0,
+     140
+    ]
+   },
+   {
+    "joint": "thigh_r",
+    "to": "calf_r",
+    "radius": 0.08,
+    "mass": 9,
+    "swing_deg": 70,
+    "twist_deg": 20
+   },
+   {
+    "joint": "calf_r",
+    "to": "foot_r",
+    "radius": 0.065,
+    "mass": 4.5,
+    "hinge": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "limits_deg": [
+     0,
+     140
+    ]
+   }
+  ]
  }
 }

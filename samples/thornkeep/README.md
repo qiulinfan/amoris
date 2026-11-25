@@ -46,8 +46,9 @@ does, `{"do": "use", "entity": "Brigand4", "verb": "lock_on"}` locks on to a foe
 ## How it is built
 
 The game is a test of the engine's skeletal animation, added for it (docs/spec/animation.md):
-clip libraries parsed from glTF and retargeted onto each body, state machines with crossfades,
-blend spaces, montages with sections, notifies, root motion, sockets, the avatar that turns a
+clip libraries parsed from glTF and retargeted onto each body, state machines with crossfades and
+inertialized switches, blend spaces, montages with sections, an additive slot for flinches,
+notifies, root motion, sockets, ragdolls for the fallen, the avatar that turns a
 walker into a body facing its motion or its target, the spring-arm camera with its shake, the
 navigation grid and the scripts' physics queries.
 
@@ -68,9 +69,11 @@ navigation grid and the scripts' physics queries.
   clip-only glTF files (`models/anim/ual1.glb`, `ual2.glb`). `build_props.py` models the swords,
   greatsword, knife, axe, shield and the thorn bolt (`models/props.glb`).
 - `build_anims.py` writes each character's animation graph (`anim/*.anim.json`): the locomotion
-  blend, guard and death states, the upper-body and full-body slots, and the montages of every
+  blend, guard and death states, the upper-body and full-body slots, the additive upper-body slot
+  whose flinches shake a guarded or armoured fighter without stopping it, the montages of every
   attack, roll, hit, stagger, cast, throw and drink, with their hit, chain, evade, step, swing and
-  release notifies.
+  release notifies, and each character's ragdoll, read off its skeleton: a fighter who falls goes
+  limp and is pushed back from the way it faced.
 - `build_scene.py` writes `scene.json` and `perception.json`: the terrain, the keep and its
   colliders, the road's parapets, the dressing, the braziers' fire, light and sound, the
   navigation grid, the fighters (each a walker, its posed body, its weapon on a hand socket with

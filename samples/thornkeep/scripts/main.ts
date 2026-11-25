@@ -25,6 +25,9 @@ const SPRINT_COST = 14; // per second
 const ROLL_COST = 22;
 const PARRY_S = 0.2; // a block raised this soon before a blow parries it
 const HITSTOP_TICKS = 5;
+// The fallen go limp (their bodies' ragdolls) and are pushed back over their first moments down.
+const SHOVE_S = 0.15;
+const SHOVE_N = 450;
 const BLADE_R = 0.14;
 const BOLT_COST = 34, KNIFE_COST = 12;
 
@@ -292,6 +295,9 @@ function hurt(ctx: SystemContext, victim: Entity, attacker: Entity, damage: numb
         if (stamina <= 0) {
             act(ctx, victim, v, STAGGER, "guard_break", { guard: false });
             if (v.body) ctx.anim.set(v.body, "blocking", false);
+        } else if (v.body) {
+            // The guard holds, and the blow jolts the arms and chest behind it.
+            ctx.anim.play(v.body, "flinch_chest");
         }
         return;
     }
@@ -316,6 +322,7 @@ function hurt(ctx: SystemContext, victim: Entity, attacker: Entity, damage: numb
             ctx.anim.set(v.body, "dead", true);
             ctx.anim.set(v.body, "blocking", false);
             release(ctx, v, "fixed");
+            ctx.world.set(v.body, "Ragdoll", { active: true });
         }
         ctx.emit("fight.death", { kind: v.kind }, { subject: victim });
         return;
@@ -330,7 +337,9 @@ function hurt(ctx: SystemContext, victim: Entity, attacker: Entity, damage: numb
         act(ctx, victim, v, HURT, dmg > 25 ? "hit_head" : "hit_chest", { hp, poise, hitstop: HITSTOP_TICKS, guard: false });
         if (v.body) ctx.anim.set(v.body, "blocking", false);
     } else {
+        // Armoured: the blow shakes the upper body over the swing or charge, which goes on.
         ctx.world.set(victim, "Fighter", { hp, poise, hitstop: HITSTOP_TICKS });
+        if (v.body) ctx.anim.play(v.body, dmg > 25 ? "flinch_head" : "flinch_chest");
     }
 }
 
@@ -381,6 +390,14 @@ export const tickFighters = system({
                 if (g && g.speed !== speed) ctx.world.set(f.body, "AnimGraph", { speed });
                 const av = ctx.world.get(f.body, "Avatar");
                 if (av && f.action !== DEAD) ctx.anim.set(f.body, "speed", av.speed);
+                // Just fallen: push the limp body back from the way it faced, and a little up.
+                const limp = f.action === DEAD && f.action_s < SHOVE_S ? ctx.world.get(f.body, "Ragdoll") : undefined;
+                if (av && limp && limp.root !== null) {
+                    const back: V = [Math.sin(av.yaw), 0.3, Math.cos(av.yaw)];
+                    ctx.world.set(limp.root, "ExternalForce", {
+                        force: { x: back[0] * SHOVE_N, y: back[1] * SHOVE_N, z: back[2] * SHOVE_N },
+                    });
+                }
             }
             if (f.hitstop > 0) patch.hitstop = f.hitstop - 1;
             // Stamina: spent by sprinting, back after a pause.
@@ -522,6 +539,7 @@ function rise(ctx: SystemContext, me: Entity, f: FighterRow, p: { checkpoint: { 
     act(ctx, me, f, FREE, null, { hp: f.hp_max, stamina: f.stamina_max, focus: 100, poise: KINDS[f.kind].poise });
     if (f.body) {
         ctx.anim.set(f.body, "dead", false);
+        ctx.world.set(f.body, "Ragdoll", { active: false });
         release(ctx, f, "motion");
     }
     ctx.emit("fight.rise", {}, { subject: me });
